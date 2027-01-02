@@ -47,6 +47,7 @@ python Dex_ai.py
 | `HF_TOKEN` | Optional | Hugging Face token (AI fallback). |
 | `GIPHY_API_KEY` | Optional | Giphy API key for GIF responses. |
 | `CUSTOM_API_URL` | Optional | Custom AI API endpoint. |
+| `WEBHOOK_SECRET` | Recommended | If set, Telegram webhook requests are verified against this secret. |
 | `PORT` / `RENDER_EXTERNAL_URL` | Optional | Set automatically on Render. |
 
 ## ⚠️ Disclaimer

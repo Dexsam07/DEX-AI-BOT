@@ -1,4 +1,5 @@
 import os
+import hmac
 import asyncio
 import logging
 from starlette.applications import Starlette
@@ -14,10 +15,11 @@ import random
 
 # ==================== CONFIG ====================
 BOT_TOKEN = os.environ.get("BOT_TOKEN")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AIzaSyCXy4mUNWEllCMKRkJMqf11h_cvFGyNOD8")
-HF_TOKEN = os.environ.get("HF_TOKEN", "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")
-GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "qnl7ssQChTdPjsKta2Ax2LMaGXz303tq")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+HF_TOKEN = os.environ.get("HF_TOKEN", "")
+GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "")
 CUSTOM_API_URL = os.environ.get("CUSTOM_API_URL", "http://fi8.bot-hosting.net:20163/elos-gpt3")
+WEBHOOK_SECRET = os.environ.get("WEBHOOK_SECRET", "")
 
 # Render automatically sets this
 URL = os.environ.get("RENDER_EXTERNAL_URL")
@@ -154,12 +156,16 @@ async def main():
     # Set webhook
     if URL:
         webhook_url = f"{URL}/telegram"
-        await app.bot.set_webhook(url=webhook_url, allowed_updates=Update.ALL_TYPES)
+        await app.bot.set_webhook(url=webhook_url, allowed_updates=Update.ALL_TYPES, secret_token=WEBHOOK_SECRET or None)
         logger.info(f"Webhook set to {webhook_url}")
     
     # Starlette routes
     async def telegram(request: Request) -> Response:
         """Handle incoming Telegram updates"""
+        if WEBHOOK_SECRET:
+            given = request.headers.get("x-telegram-bot-api-secret-token", "")
+            if not hmac.compare_digest(given, WEBHOOK_SECRET):
+                return Response(status_code=403)
         try:
             data = await request.json()
             update = Update.de_json(data, app.bot)
